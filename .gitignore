@@ -1,0 +1,45 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Runtime data
+data/*
+!data/.gitkeep
+captured_images/*
+!captured_images/.gitkeep
+
+# Training datasets and temporary outputs
+dataset/
+runs/
+bolt_training_package/
+*.zip
+
+# Old experimental files
+_old_files/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+
+# Exclude obsolete source backups and unused model weights
+inspection_before_rust_integration.py
+models/component_best_v2.pt
+models/anomaly/bolt_custom_backup.pt
+models/anomaly/bolt_defect_best.pt

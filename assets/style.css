@@ -1,0 +1,75 @@
+html, body, .stApp, button, input, textarea {font-family: "Inter", "Segoe UI", Arial, sans-serif;}
+.stApp {background: #f4f7fb; color: #26364a;}
+.block-container {max-width: 1280px; padding: 1.6rem 2.4rem 3rem;}
+header[data-testid="stHeader"] {background: transparent;}
+#MainMenu, footer {visibility: hidden;}
+[data-testid="stSidebarNav"] {display: none;}
+h1, h2, h3, h4 {color: #12305a !important; letter-spacing: -0.3px;}
+h1 {font-size: 1.9rem !important; font-weight: 750 !important;}
+h2 {font-size: 1.35rem !important;}
+h3 {font-size: 1.1rem !important;}
+[data-testid="stCaptionContainer"] p {color: #64758b !important;}
+
+/* sidebar */
+[data-testid="stSidebar"] {background: linear-gradient(180deg, #0b2243 0%, #173a66 100%);}
+[data-testid="stSidebar"] * {color: #e6edf7;}
+.brand {display: flex; align-items: center; gap: 12px; padding: 6px 4px 18px;
+        border-bottom: 1px solid rgba(255,255,255,.18); margin-bottom: 16px;}
+.brand-mark {width: 42px; height: 42px; border-radius: 11px; font-weight: 800; letter-spacing: .5px;
+             display: flex; align-items: center; justify-content: center; color: #fff !important;
+             background: linear-gradient(135deg, #2b9bb5, #1f5fa8); box-shadow: 0 2px 8px rgba(0,0,0,.25);}
+.brand-name {font-size: 1.3rem; font-weight: 800; line-height: 1.1; color: #fff !important;}
+.brand-tag {font-size: .68rem; line-height: 1.35; margin-top: 2px; color: #a9bdd6 !important;}
+.nav-label {font-size: .66rem; font-weight: 800; letter-spacing: .14em; margin: 4px 0 8px 6px; color: #a9bdd6 !important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] > div {gap: 4px;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label {background: rgba(255,255,255,.05); border-radius: 9px; padding: 9px 12px;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {background: rgba(255,255,255,.14);}
+[data-testid="stSidebar"] [data-testid="stRadio"] label p {font-size: .88rem; font-weight: 600;}
+
+/* top bar */
+.topbar {display: flex; justify-content: space-between; align-items: center; padding: 11px 18px; margin-bottom: 22px;
+         background: #fff; border: 1px solid #dfe6ef; border-radius: 11px;}
+.topbar-title {font-size: .76rem; font-weight: 700; letter-spacing: .08em; color: #344b65;}
+.topbar-status {font-size: .68rem; font-weight: 800; color: #176b50; background: #e7f5ee;
+                border: 1px solid #cde9da; border-radius: 20px; padding: 5px 12px;}
+
+/* widgets */
+.stButton > button, .stDownloadButton > button {border-radius: 8px; font-weight: 650;}
+[data-testid="stMetric"] {background: #fff; border: 1px solid #dfe7f0; border-radius: 12px; padding: 14px 18px;}
+[data-testid="stDataFrame"] {border: 1px solid #dfe7f0; border-radius: 10px; overflow: hidden;}
+div[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(18,48,90,.06);}
+
+/* hero */
+.hero {display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between;
+       border-radius: 16px; padding: 34px 38px; color: #fff; margin-bottom: 22px;
+       background: radial-gradient(circle at 88% 15%, rgba(43,155,181,.55), transparent 42%),
+                   linear-gradient(120deg, #0b2243 0%, #1a4f8f 62%, #2b9bb5 100%);
+       box-shadow: 0 6px 20px rgba(18,48,90,.18);}
+.hero * {color: #fff !important;}
+.hero-main {flex: 1 1 520px;}
+.hero-eyebrow {font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: #9fd4e3 !important;}
+.hero-name {font-size: 2.8rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; margin-top: 4px;}
+.hero-tag {font-size: 1.1rem; margin: 6px 0 14px; color: #cfe3f5 !important;}
+.hero-text {max-width: 680px; font-size: .94rem; line-height: 1.7; color: #e0ecf8 !important;}
+.chip {display: inline-block; margin: 14px 8px 0 0; padding: 4px 13px; border-radius: 999px; font-size: .78rem;
+       font-weight: 600; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);}
+.hero-panel {flex: 0 0 200px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+             border-radius: 14px; padding: 18px 22px; text-align: center;}
+.hero-num {font-size: 2.2rem; font-weight: 800; line-height: 1.1;}
+.hero-lab {font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; color: #bcd6ec !important;}
+
+/* cards, steps, badges */
+.stat {background: #fff; border: 1px solid #e3e9f0; border-top: 4px solid var(--c); border-radius: 12px;
+       padding: 14px 18px; box-shadow: 0 1px 3px rgba(18,48,90,.06);}
+.stat-label {font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: #6a7a8c;}
+.stat-value {font-size: 2rem; font-weight: 700; color: #12305a; line-height: 1.25;}
+.stat-note {font-size: .82rem; color: #6a7a8c;}
+.step {background: #fff; border: 1px solid #e3e9f0; border-radius: 12px; padding: 16px 18px; height: 100%;}
+.step-num {display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center;
+           border-radius: 50%; background: #1f5fa8; color: #fff; font-weight: 700; font-size: .85rem;}
+.step-title {font-weight: 700; color: #12305a; margin: 8px 0 4px;}
+.step-text {font-size: .87rem; color: #5a6b7d; line-height: 1.5;}
+.badge {display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; color: #fff;}
+.verdict {border-radius: 12px; padding: 16px 20px; color: #fff; margin: 6px 0 14px;}
+.verdict-title {font-size: 1.5rem; font-weight: 800; letter-spacing: .02em; color: #fff;}
+.verdict-text {font-size: .92rem; color: #fff; opacity: .95;}

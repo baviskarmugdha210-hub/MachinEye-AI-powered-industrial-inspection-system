@@ -1,0 +1,12 @@
+streamlit>=1.50
+streamlit-webrtc>=0.79.1
+av
+pandas
+numpy
+pillow
+opencv-python
+ultralytics
+torch
+torchvision
+reportlab
+altair
