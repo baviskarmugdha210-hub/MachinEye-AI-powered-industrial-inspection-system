@@ -1,5 +1,4 @@
-﻿"""Paths and constants shared by the whole app. Importing this is cheap (no ML libraries)."""
-import os
+﻿import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -30,19 +29,16 @@ ANOMALY_MODELS = {
     ],
 }
 
-# Limit measured on validation images for the original nut model (P95).
 FACTORY_LIMITS = {"metal_nut_anomaly_v3.pt": 0.232996}
 
 # Gear model classes mapped to the three defect categories shown to users.
 GEAR_DEFECT_TYPES = {"break": "Broken", "lack": "Broken", "scratch": "Scratch"}
-
 
 def anomaly_model_path(component):
     for path in ANOMALY_MODELS.get(component.lower(), []):
         if os.path.isfile(path):
             return path
     return None
-
 
 def model_status():
     """Which models are installed, by display name. Only checks files."""

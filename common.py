@@ -4,10 +4,8 @@ import json
 import shutil
 from io import BytesIO
 from datetime import datetime
-
 import pandas as pd
 from PIL import Image
-
 import config
 from config import BASE_DIR, DATA_DIR, IMAGE_DIR
 
@@ -30,7 +28,6 @@ COLUMNS = [
     "Image Path", "Annotated Image Path", "Detected Components", "Detection Details",
 ]
 
-
 def _read_json(path):
     if os.path.isfile(path):
         try:
@@ -42,7 +39,6 @@ def _read_json(path):
             pass
     return {}
 
-
 def _write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     temporary = path + ".tmp"
@@ -50,22 +46,17 @@ def _write_json(path, data):
         json.dump(data, file, indent=4)
     os.replace(temporary, path)
 
-
 def load_settings():
     return {**DEFAULT_SETTINGS, **_read_json(SETTINGS_FILE)}
-
 
 def save_settings(settings):
     _write_json(SETTINGS_FILE, settings)
 
-
 def load_calibration():
     return _read_json(CALIBRATION_FILE)
 
-
 def save_calibration(data):
     _write_json(CALIBRATION_FILE, data)
-
 
 def anomaly_limit(component):
     """Score above which a part is flagged: calibrated value, else factory value, else None."""
@@ -77,10 +68,7 @@ def anomaly_limit(component):
     return config.FACTORY_LIMITS.get(os.path.basename(path)) if path else None
 
 
-# ---------- inspection records ----------
-
 SHORT_ID = re.compile(r"^INS-\d{1,6}$")
-
 
 def _shorten_ids(records):
     """Older records used long timestamp IDs. Give them short sequential ones once."""
@@ -102,7 +90,6 @@ def _shorten_ids(records):
         records.at[index, "Inspection ID"] = f"INS-{number:04d}"
     return records, True
 
-
 def load_records():
     if not os.path.exists(CSV_PATH):
         return pd.DataFrame(columns=COLUMNS)
@@ -121,21 +108,17 @@ def load_records():
         save_records(records)
     return records
 
-
 def save_records(records):
     os.makedirs(DATA_DIR, exist_ok=True)
     temporary = CSV_PATH + ".tmp"
     records.to_csv(temporary, index=False)
     os.replace(temporary, CSV_PATH)
 
-
 def _next_id(records):
     ids = records["Inspection ID"].astype(str)
     numbers = ids[ids.str.match(SHORT_ID)].str[4:].astype(int)
     return f"INS-{(int(numbers.max()) if len(numbers) else 0) + 1:04d}"
 
-
-# ---------- images ----------
 
 def _to_bytes(image):
     if image is None:
@@ -148,7 +131,6 @@ def _to_bytes(image):
         return buffer.getvalue()
     raise TypeError("Unsupported image format.")
 
-
 def save_image(image, filename):
     data = _to_bytes(image)
     if data is None:
@@ -158,13 +140,11 @@ def save_image(image, filename):
         file.write(data)
     return os.path.relpath(path, BASE_DIR)
 
-
 def get_image_path(path):
     if not isinstance(path, str) or not path.strip():
         return None
     full = path if os.path.isabs(path) else os.path.join(BASE_DIR, path)
     return full if os.path.isfile(full) else None
-
 
 def save_inspection(part, result, fault, image, annotated_image,
                     detected_components, detection_details):

@@ -1,7 +1,6 @@
 import altair as alt
 import pandas as pd
 import streamlit as st
-
 import config
 
 BRAND = "MachinEye"
@@ -16,13 +15,10 @@ STATUS_COLORS = {"Accepted": "#1f9d6b", "Rejected": "#d64545", "Review Required"
 STATUS_SCALE = alt.Scale(domain=list(STATUS_COLORS), range=list(STATUS_COLORS.values()))
 
 
-# ---------- page furniture ----------
-
 def header(title, subtitle=""):
     st.title(title)
     if subtitle:
         st.caption(subtitle)
-
 
 def hero(s=None):
     panel = ""
@@ -47,7 +43,6 @@ def hero(s=None):
         unsafe_allow_html=True,
     )
 
-
 def steps(items):
     for col, (n, title, text) in zip(st.columns(len(items)), items):
         col.markdown(
@@ -56,7 +51,6 @@ def steps(items):
             unsafe_allow_html=True,
         )
 
-
 def cards(items):
     for col, (label, value, note, color) in zip(st.columns(len(items)), items):
         col.markdown(
@@ -64,7 +58,6 @@ def cards(items):
             f'<div class="stat-value">{value}</div><div class="stat-note">{note}</div></div>',
             unsafe_allow_html=True,
         )
-
 
 def badge(text, color=None):
     color = color or STATUS_COLORS.get(text, "#8b99a8")
@@ -80,8 +73,6 @@ def verdict_banner(result, text):
     )
 
 
-# ---------- data preparation ----------
-
 def classify(value):
     value = str(value).strip().upper()
     if value in ACCEPTED:
@@ -89,7 +80,6 @@ def classify(value):
     if value in REJECTED:
         return "Rejected"
     return "Review Required"
-
 
 def prepare(records):
     df = records.copy()
@@ -103,7 +93,6 @@ def prepare(records):
         df["Date & Time"] = pd.NaT
     return df
 
-
 def summary(df):
     counts = df["Status"].value_counts()
     accepted = int(counts.get("Accepted", 0))
@@ -116,7 +105,6 @@ def summary(df):
         "defect_rate": rejected / assessed * 100 if assessed else 0,
     }
 
-
 def summary_cards(df):
     s = summary(df)
     cards([
@@ -126,8 +114,6 @@ def summary_cards(df):
         ("Review required", f"{s['review']:,}", "Not counted in the defect rate", STATUS_COLORS["Review Required"]),
     ])
 
-
-# ---------- per-component findings ----------
 
 def explain(item):
     """One detected component as a flat dict, for both new and older saved records."""
@@ -155,7 +141,6 @@ def explain(item):
         "Reason": item.get("Reason") or ("" if flagged or clear else "Not screened"),
     }
 
-
 def analysis_table(items):
     """Table for one inspection. Only the components that were detected appear."""
     rows = [explain(i) for i in items]
@@ -164,10 +149,8 @@ def analysis_table(items):
     table["Score"] = table["Score"].map(lambda v: f"{float(v):.3f}" if pd.notna(v) else "")
     return table
 
-
 COMPONENT_COLUMNS = ["Inspection ID", "Status", "Component", "Confidence", "Finding",
                      "Defect Type", "Score", "Ratio", "Reason"]
-
 
 def component_rows(df):
     """One row per detected component across all inspections (from saved details)."""
@@ -186,8 +169,6 @@ def component_rows(df):
     return pd.DataFrame(rows, columns=COMPONENT_COLUMNS)
 
 
-# ---------- charts ----------
-
 def chart_style(chart):
     return (
         chart.configure_view(strokeWidth=0)
@@ -195,14 +176,11 @@ def chart_style(chart):
         .configure_legend(orient="bottom", title=None, labelFontSize=12)
     )
 
-
 def show(chart):
     st.altair_chart(chart_style(chart))
 
-
 def _count_axis(title):
     return alt.X("Count:Q", title=title, axis=alt.Axis(tickMinStep=1, format="d"))
-
 
 def bars(data, label, color, x_title="Count"):
     """Horizontal single-colour bar chart with the value printed at the end of each bar."""
@@ -210,7 +188,6 @@ def bars(data, label, color, x_title="Count"):
     chart = base.mark_bar(color=color, cornerRadiusEnd=4, size=22) + base.mark_text(
         align="left", dx=6, color=NAVY, fontWeight="bold").encode(text="Count:Q")
     show(chart.properties(height=max(110, 44 * len(data)), width="container"))
-
 
 def donut(df):
     data = (df["Status"].value_counts().reindex(list(STATUS_COLORS), fill_value=0)
@@ -221,7 +198,6 @@ def donut(df):
     total = alt.Chart(pd.DataFrame({"t": [f"{len(df):,}"]})).mark_text(
         size=30, fontWeight="bold", color=NAVY).encode(text="t:N")
     show((ring + total).properties(width=250, height=250))
-
 
 def daily_outcomes(df):
     dated = df.dropna(subset=["Date & Time"])
@@ -241,7 +217,6 @@ def daily_outcomes(df):
         tooltip=["Label", "Status", "Count"])
     show(chart.properties(height=260, width="container"))
 
-
 def defect_rate_trend(df):
     assessed = df[df["Status"] != "Review Required"].dropna(subset=["Date & Time"])
     daily = assessed.assign(Day=assessed["Date & Time"].dt.normalize()).groupby("Day")["Status"]
@@ -259,7 +234,6 @@ def defect_rate_trend(df):
     show((base.mark_line(color=STATUS_COLORS["Rejected"], strokeWidth=3)
           + base.mark_point(color=STATUS_COLORS["Rejected"], filled=True, size=80)).properties(height=260, width="container"))
 
-
 def by_component(df, share=False):
     parts = df.assign(Component=df["Part Type"].str.split(r",\s*", regex=True)).explode("Component").reset_index(drop=True)
     data = parts.groupby(["Component", "Status"]).size().reset_index(name="Count")
@@ -270,7 +244,6 @@ def by_component(df, share=False):
         y=alt.Y("Component:N", sort="-x", title=None), x=x,
         color=alt.Color("Status:N", scale=STATUS_SCALE), tooltip=["Component", "Status", "Count"])
     show(chart.properties(height=max(120, 46 * data["Component"].nunique()), width="container"))
-
 
 def defect_counts(parts, column):
     """Bar chart of confirmed defect findings grouped by `column` (Defect Type or Component)."""
@@ -283,7 +256,6 @@ def defect_counts(parts, column):
         found = found.explode("Defect Type")
     data = found[column].replace("", "Unclassified").value_counts().rename_axis(column).reset_index(name="Count")
     bars(data, column, STATUS_COLORS["Rejected"])
-
 
 def score_distribution(parts):
     data = parts.dropna(subset=["Ratio"]).copy()
@@ -298,7 +270,6 @@ def score_distribution(parts):
                         range=[STATUS_COLORS["Accepted"], STATUS_COLORS["Rejected"]])))
     limit = alt.Chart(pd.DataFrame({"x": [1.0]})).mark_rule(color=NAVY, strokeDash=[5, 4], size=2).encode(x="x:Q")
     show((bars_ + limit).properties(height=260, width="container"))
-
 
 def confidence_by_component(parts):
     data = parts.assign(Confidence=pd.to_numeric(parts["Confidence"], errors="coerce")).dropna(subset=["Confidence"])

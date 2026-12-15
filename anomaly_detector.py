@@ -1,4 +1,3 @@
-"""Patch-memory anomaly scoring (ResNet18 features). Works for any component model."""
 import numpy as np
 import torch
 import torch.nn.functional as F

@@ -1,7 +1,6 @@
 ﻿import copy
 import random
 from pathlib import Path
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -133,7 +132,7 @@ for fold, (train_idx, val_idx) in enumerate(
     print("Fold confusion matrix:")
     print(confusion_matrix(actual, predictions, labels=[0, 1]))
 
-print("\n========== CROSS-VALIDATION RESULTS ==========")
+print("\n CROSS-VALIDATION RESULTS")
 actual = [a for a, p in fold_results]
 predicted = [p for a, p in fold_results]
 print(confusion_matrix(actual, predicted, labels=[0, 1]))

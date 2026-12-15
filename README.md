@@ -4,8 +4,6 @@ MachinEye is a computer vision-based industrial inspection system that I develop
 
 It identifies **Bearings, Bolts, Gears and Nuts**, then screens them for defects such as rust, scratches, surface abnormalities and breakage. Instead of relying on a single AI model, I combined object detection, deep-learning-based anomaly detection and specialized defect classification into one application.
 
-The goal is simple: help identify potentially defective machine parts earlier and make quality inspection more consistent.
-
 ## Key Features
 
 - **Component Detection:** Identifies Bearings, Bolts, Gears and Nuts using YOLO.

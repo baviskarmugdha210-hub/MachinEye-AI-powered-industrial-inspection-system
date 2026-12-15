@@ -1,8 +1,6 @@
-"""Detection, screening, decisions and annotation. No Streamlit code lives here."""
 import os
 from collections import Counter, deque
 from datetime import datetime
-
 import cv2
 import numpy as np
 from PIL import Image
@@ -10,12 +8,10 @@ import torch
 import torch.nn as nn
 from torchvision import models, transforms
 from ultralytics import YOLO
-
 import config
 from anomaly_detector import load_anomaly_model, score_image
 from common import anomaly_limit
 
-# BGR colours that match the web palette
 GREEN = (107, 157, 31)
 RED = (69, 69, 214)
 GREY = (168, 153, 139)
@@ -23,20 +19,16 @@ WHITE = (255, 255, 255)
 
 _models = {}
 
-
 def _cached(key, loader):
     if key not in _models:
         _models[key] = loader()
     return _models[key]
 
-
 def component_model():
     return _cached("component", lambda: YOLO(config.COMPONENT_MODEL))
 
-
 def gear_model():
     return _cached("gear", lambda: YOLO(config.GEAR_MODEL))
-
 
 def nut_rust_classifier():
     def load():
@@ -59,7 +51,6 @@ def nut_rust_classifier():
 
     return _cached("nut_rust_classifier", load)
 
-
 def nut_discoloration_score(crop):
     model, transform = nut_rust_classifier()
     tensor = transform(crop.convert("RGB")).unsqueeze(0)
@@ -67,14 +58,10 @@ def nut_discoloration_score(crop):
         probabilities = torch.softmax(model(tensor), dim=1)
     return float(probabilities[0, 1].item())
 
-
 def anomaly_model(component):
     if config.anomaly_model_path(component) is None:
         return None
     return _cached(("anomaly", component), lambda: load_anomaly_model(component))
-
-
-# ---------- detection ----------
 
 def new_item(name, confidence, box):
     return {
@@ -86,7 +73,6 @@ def new_item(name, confidence, box):
         "Defect Type": "", "Reason": "", "Defect Box": None,
     }
 
-
 def detect(image, confidence):
     model = component_model()
     result = model.predict(source=image, conf=confidence, imgsz=640, verbose=False)[0]
@@ -97,8 +83,6 @@ def detect(image, confidence):
             items.append(new_item(model.names[int(box.cls[0])], float(box.conf[0]), coords))
     return items
 
-
-# ---------- anomaly screening (nut, bolt, bearing) ----------
 
 def padded_crop(image, box, margin=0.15):
     """Crop a part with some context and pad it to a square using the border colour.
@@ -119,7 +103,6 @@ def padded_crop(image, box, margin=0.15):
     offset = ((side - crop.width) // 2, (side - crop.height) // 2)
     square.paste(crop, offset)
     return square, (left - offset[0], top - offset[1])
-
 
 def classify_defect(crop, patch_map, limit):
     """Name the flagged area Rust, Scratch or Broken and say why.
@@ -168,7 +151,6 @@ def classify_defect(crop, patch_map, limit):
     if area < 0.06:
         return "Scratch", "a small surface mark differs from normal", box
     return "Broken", f"a sizeable area ({area:.0%} of the part) differs from normal", box
-
 
 def screen_anomaly(image, item):
     name = item["Component"].lower()
@@ -224,8 +206,6 @@ def screen_anomaly(image, item):
     item["Reason"] = f"{kind}: {why}. Score {score:.3f} is above the {limit:.3f} limit."
 
 
-# ---------- gear defects ----------
-
 def screen_gear(image, item):
     item["Gear Defect Finding"] = "Screening unavailable"
     try:
@@ -266,7 +246,6 @@ def screen_gear(image, item):
     item["Reason"] = (f"The gear model found {', '.join(item['Gear Defect Classes'])} "
                       f"({item['Gear Defect Score']:.0%} confidence).")
 
-
 def screen_item(image, item):
     name = item["Component"].lower()
     if name == "gear":
@@ -277,14 +256,10 @@ def screen_item(image, item):
         item["Reason"] = f"{item['Component']} has no defect screening."
     return item
 
-
 def screen(image, items):
     for item in items:
         screen_item(image, item)
     return items
-
-
-# ---------- decision ----------
 
 def verdict(item):
     """'defect', 'clear' or 'unscreened' for one detected component."""
@@ -299,7 +274,6 @@ def verdict(item):
     if finding in ("No defect detected by model", "No anomaly signal"):
         return "clear"
     return "unscreened"
-
 
 def decide(items):
     if not items:
@@ -317,14 +291,11 @@ def decide(items):
     return "ACCEPT", "Every detected component passed screening."
 
 
-# ---------- drawing ----------
-
 def label_box(frame, text, x, y, color):
     (w, h), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)
     top = max(0, y - h - 8)
     cv2.rectangle(frame, (x, top), (x + w + 8, top + h + 8), color, -1)
     cv2.putText(frame, text, (x + 4, top + h + 2), cv2.FONT_HERSHEY_SIMPLEX, 0.55, WHITE, 1, cv2.LINE_AA)
-
 
 def annotate(image, items):
     frame = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
@@ -342,10 +313,7 @@ def annotate(image, items):
     return Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
 
-# ---------- calibration ----------
-
 def calibrate_limit(component, images, confidence=0.25):
-    """Score images of known-good parts and derive the anomaly limit for this camera setup."""
     model = anomaly_model(component)
     if model is None:
         raise FileNotFoundError(f"No anomaly model is installed for {component}.")
@@ -370,11 +338,7 @@ def calibrate_limit(component, images, confidence=0.25):
         "updated_at": datetime.now().strftime("%d %b %Y, %H:%M"),
     }
 
-
-# ---------- live tracking ----------
-
 class Track:
-    """Remembers what recent frames said about one tracked part so the verdict stays steady."""
 
     def __init__(self):
         self.labels = deque(maxlen=10)
@@ -410,7 +374,6 @@ class Track:
 
     def defect_type(self):
         return Counter(self.types).most_common(1)[0][0] if self.types else "Defect"
-
 
 class LiveInspector:
 
