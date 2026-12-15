@@ -339,10 +339,6 @@ def annotate(image, items):
             text += f" | {item['Defect Type'] or 'Defect'}"
         label_box(frame, text, x1, y1, color)
 
-        regions = [item["Defect Box"]] if item.get("Defect Box") else []
-        regions += [b["Coordinates"] for b in item.get("Gear Defect Boxes", [])]
-        for rx1, ry1, rx2, ry2 in regions:
-            cv2.rectangle(frame, (rx1, ry1), (rx2, ry2), RED, 3)
     return Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
 
