@@ -149,7 +149,7 @@ def main():
 
     # Select the output model filename based on the component being trained.
     model_name = (
-        "bolt_candidate.pt"
+        "bolt_comparison.pt"
         if args.component == "bolt"
         else f"{args.component}_custom.pt"
     )

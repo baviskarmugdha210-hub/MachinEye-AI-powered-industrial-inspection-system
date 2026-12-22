@@ -30,6 +30,33 @@ def component_model():  # returns the YOLO model that detects Bearing/Bolt/Gear/
 def gear_model():  # returns the YOLO model that finds gear defects
     return _cached("gear", lambda: YOLO(config.GEAR_MODEL))  # load from configured path, cached
 
+def bolt_classifier():
+    def load():
+        path = os.path.join(config.BASE_DIR, "models", "bolt_classifier.pt")
+        checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+        model = models.resnet18(weights=None)
+        model.fc = nn.Linear(model.fc.in_features, len(checkpoint["classes"]))
+        model.load_state_dict(checkpoint["state_dict"])
+        model.eval()
+        transform = transforms.Compose([
+            transforms.Resize((224, 224)),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406],
+                                 [0.229, 0.224, 0.225]),
+        ])
+        return model, transform, checkpoint["classes"]
+    return _cached("bolt_classifier", load)
+
+
+def classify_bolt(crop):
+    model, transform, classes = bolt_classifier()
+    tensor = transform(crop.convert("RGB")).unsqueeze(0)
+    with torch.no_grad():
+        probabilities = torch.softmax(model(tensor), dim=1)[0]
+    index = int(probabilities.argmax().item())
+    return classes[index], float(probabilities[index].item())
+
+
 def nut_rust_classifier():  # returns (ResNet18 rust classifier, its preprocessing)
     def load():  # inner loader, runs only on first call
         path = os.path.join(  # build the path to the weights file
@@ -230,6 +257,32 @@ def screen_gear(image, item):  # gear screening using the gear defect YOLO model
     item["Reason"] = (f"The gear model found {', '.join(item['Gear Defect Classes'])} "  # explanation: which classes
                       f"({item['Gear Defect Score']:.0%} confidence).")  # and how confident
 
+def screen_bolt(image, item):
+    try:
+        crop, _ = padded_crop(image, item["Coordinates"])
+        prediction, confidence = classify_bolt(crop)
+
+        item["Bolt Prediction"] = prediction
+        item["Bolt Classifier Confidence"] = round(confidence, 4)
+
+        if prediction == "good":
+            item["Anomaly Finding"] = "No anomaly signal"
+            item["Defect Type"] = ""
+            item["Reason"] = ""
+        else:
+            defect = prediction.replace("-", " ").title()
+            item["Anomaly Finding"] = "Potential anomaly"
+            item["Defect Type"] = defect
+            item["Reason"] = (
+                f"{defect} detected by Bolt classifier "
+                f"(confidence {confidence:.1%})."
+            )
+
+    except Exception as error:
+        item["Anomaly Finding"] = "Not assessed"
+        item["Reason"] = f"Bolt classifier screening failed: {error}"
+
+
 def screen_item(image, item):
     name = item["Component"].lower()
 
@@ -248,6 +301,8 @@ def screen_item(image, item):
     # Preserve existing component-specific defect inspection.
     if name == "gear":
         screen_gear(image, item)
+    elif name == "bolt":
+        screen_bolt(image, item)
     elif name in config.ANOMALY_MODELS:
         screen_anomaly(image, item)
     else:
